@@ -52,8 +52,18 @@ var estadoEsperado = sessionStorage.getItem("tiktok_state");
 
 if (params.get("code")) {
   if (params.get("state") && params.get("state") === estadoEsperado) {
-    sessionStorage.setItem("tiktok_code", params.get("code"));
-    document.getElementById("estado-conexion").innerHTML = '<span class="ok">Cuenta autorizada.</span> Autorización recibida; el publicador la usará para subir.';
+    var codigo = params.get("code");
+    sessionStorage.setItem("tiktok_code", codigo);
+    document.getElementById("estado-conexion").innerHTML =
+      '<span class="ok">Cuenta autorizada.</span> Copia este código y pégalo en el Mac mini con <code>python3 tiktok_token.py CODIGO</code>:' +
+      '<textarea id="codigo" rows="2" readonly></textarea>' +
+      '<button id="btn-copiar" type="button">Copiar código</button>';
+    document.getElementById("codigo").value = codigo;
+    document.getElementById("btn-copiar").addEventListener("click", function () {
+      document.getElementById("codigo").select();
+      navigator.clipboard.writeText(codigo);
+      this.textContent = "Copiado";
+    });
     document.getElementById("btn-conectar").disabled = true;
   } else {
     document.getElementById("estado-conexion").textContent = "La autorización no es válida. Vuelve a conectar la cuenta.";
