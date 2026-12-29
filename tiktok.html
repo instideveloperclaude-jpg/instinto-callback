@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INSTINCT-OS publicador - TikTok</title>
+<style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:640px;margin:40px auto;padding:0 20px;line-height:1.6;color:#111}
+h1{font-size:1.5em}
+.box{border:1px solid #ddd;border-radius:10px;padding:20px;margin:20px 0}
+button{background:#fe2c55;color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:1em;cursor:pointer}
+button:disabled{background:#bbb;cursor:not-allowed}
+.ok{color:#0a7d33;font-weight:600}
+.nota{color:#555;font-size:.9em}
+input[type=text],textarea{width:100%;box-sizing:border-box;padding:8px;margin:6px 0 12px}
+</style>
+</head>
+<body>
+<h1>INSTINCT-OS publicador</h1>
+<p>Herramienta privada del artista INSTINTO para subir sus vídeos cortos como borradores a su cuenta de TikTok, @instisound.</p>
+
+<div class="box">
+  <h2 style="font-size:1.1em;margin-top:0">1. Conectar la cuenta</h2>
+  <p id="estado-conexion">La cuenta no está conectada.</p>
+  <button id="btn-conectar">Conectar con TikTok</button>
+  <p class="nota">Al pulsar, TikTok pide permiso para leer el perfil básico de la cuenta. Solo se usa para identificarla.</p>
+</div>
+
+<div class="box">
+  <h2 style="font-size:1.1em;margin-top:0">2. Subir un vídeo como borrador</h2>
+  <label>Vídeo (mp4 o mov)<br><input type="file" id="archivo" accept="video/mp4,video/quicktime"></label>
+  <label>Descripción<br><textarea id="descripcion" rows="3" maxlength="150"></textarea></label>
+  <button id="btn-subir" disabled>Subir como borrador</button>
+  <p class="nota" id="nota-subida">Los vídeos se suben como borrador: Direct Post está apagado. El publicador conecta con TikTok desde el ordenador del taller; esta página solo prepara la subida.</p>
+</div>
+
+<p class="nota">Política de privacidad: <a href="privacidad.html">privacidad.html</a> · Términos de uso: <a href="terminos.html">terminos.html</a></p>
+
+<script>
+var CLIENT_KEY = "aw8fd2bbc80l2kxn";
+var REDIRECT_URI = "https://instideveloperclaude-jpg.github.io/instinto-callback/tiktok.html";
+var SCOPES = "user.info.basic";
+
+function generarEstado() {
+  var arr = new Uint8Array(16);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+
+var params = new URLSearchParams(window.location.search);
+var estadoEsperado = sessionStorage.getItem("tiktok_state");
+
+if (params.get("code")) {
+  if (params.get("state") && params.get("state") === estadoEsperado) {
+    sessionStorage.setItem("tiktok_code", params.get("code"));
+    document.getElementById("estado-conexion").innerHTML = '<span class="ok">Cuenta autorizada.</span> Autorización recibida; el publicador la usará para subir.';
+    document.getElementById("btn-conectar").disabled = true;
+  } else {
+    document.getElementById("estado-conexion").textContent = "La autorización no es válida. Vuelve a conectar la cuenta.";
+  }
+  history.replaceState(null, "", window.location.pathname);
+} else if (params.get("error")) {
+  document.getElementById("estado-conexion").textContent = "TikTok no autorizó la conexión: " + params.get("error_description") + ".";
+}
+
+document.getElementById("btn-conectar").addEventListener("click", function () {
+  var estado = generarEstado();
+  sessionStorage.setItem("tiktok_state", estado);
+  var url = "https://www.tiktok.com/v2/auth/authorize/?client_key=" + encodeURIComponent(CLIENT_KEY) +
+    "&scope=" + encodeURIComponent(SCOPES) +
+    "&response_type=code&redirect_uri=" + encodeURIComponent(REDIRECT_URI) +
+    "&state=" + encodeURIComponent(estado);
+  window.location.href = url;
+});
+
+document.getElementById("archivo").addEventListener("change", function () {
+  document.getElementById("btn-subir").disabled = !this.files.length;
+});
+
+document.getElementById("btn-subir").addEventListener("click", function () {
+  var archivo = document.getElementById("archivo").files[0];
+  var texto = document.getElementById("nota-subida");
+  if (!sessionStorage.getItem("tiktok_code")) {
+    texto.textContent = "Primero conecta la cuenta de TikTok.";
+    return;
+  }
+  texto.innerHTML = '<span class="ok">Listo para subir:</span> ' + archivo.name + " (" + Math.round(archivo.size / 1048576) + " MB). La subida real la hace el publicador en el taller.";
+});
+</script>
+</body>
+</html>
