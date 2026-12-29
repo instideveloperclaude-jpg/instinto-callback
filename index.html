@@ -1,1 +1,26 @@
-INSTINCT-OS publicador: pagina de redireccion de la API. No contiene datos.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>INSTINCT-OS publicador</title>
+</head>
+<body>
+<h1>INSTINCT-OS publicador</h1>
+<p id="estado">Página de conexión de la herramienta privada del artista INSTINTO.</p>
+<p><a href="privacidad.html">Política de privacidad</a> · <a href="terminos.html">Términos de uso</a></p>
+<script>
+// Meta vuelve aquí tras dar el permiso. Se lo pasa al publicador, que espera en este mismo ordenador.
+var q = new URLSearchParams(location.search);
+var estado = q.get("state") || "";
+if (/^meta-[\w-]{20,80}$/.test(estado) && (q.get("code") || q.get("error"))) {
+  var ida = new URLSearchParams();
+  ["code", "state", "error", "error_description"].forEach(function (k) { if (q.get(k)) ida.set(k, q.get(k)); });
+  history.replaceState(null, "", location.pathname);
+  document.getElementById("estado").textContent = "Volviendo al publicador de tu Mac… Si no pasa nada, ábrelo y repite la conexión.";
+  location.replace("http://localhost:8087/callback/?" + ida.toString());
+}
+</script>
+</body>
+</html>
